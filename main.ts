@@ -52,7 +52,10 @@ copyTree('game');
 copyTree('screenshots');
 const dossier = buildDossier(outDir, CAPS);
 writeFileSync(join(outDir, 'dossier.json'), dossier);
-fixModes(outDir);
+// Never chmod outDir itself: in the grader it is a mount owned by root,
+// so chmod on it fails with EPERM for the unprivileged run user and the
+// run exits 1. Fix the modes of everything inside it instead.
+for (const entry of readdirSync(outDir)) fixModes(join(outDir, entry));
 chmodSync(join(outDir, 'dossier.json'), 0o644);
 
 console.log(`emberwild-survival: wrote ${outDir}/dossier.json (${dossier.length} bytes)`);
